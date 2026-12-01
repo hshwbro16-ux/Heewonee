@@ -1,7 +1,9 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chess UNO</title><style>*{box-sizing:border-box}body{background:#11151e;color:#eee;font:16px system-ui;margin:0}header{padding:22px 5%;border-bottom:1px solid #343b49;font-size:24px;font-weight:900}header span{color:#a5b4fc}main{max-width:1050px;margin:24px auto;padding:16px;display:grid;grid-template-columns:minmax(0,600px) 1fr;gap:24px}.panel{background:#202633;border:1px solid #343b49;border-radius:16px;padding:20px}#board{display:grid;grid-template-columns:repeat(8,1fr);border-radius:8px;overflow:hidden}.sq{aspect-ratio:1;border:0;padding:0;font-size:clamp(20px,6vw,52px);font-family:'Segoe UI Symbol',serif;cursor:pointer;position:relative}.light{background:#eeeed2}.dark{background:#769656}.white{color:white;text-shadow:0 1px 3px #000,0 0 2px #000}.black{color:#151922}.selected{box-shadow:inset 0 0 0 5px #facc15}.target:after{content:'';position:absolute;inset:37%;border-radius:50%;background:#23b78b99}button,select{background:#384563;color:white;border:0;border-radius:8px;padding:12px;cursor:pointer;font:inherit}button:disabled{opacity:.4;cursor:default}#card{margin:18px auto;width:120px;height:160px;border:6px solid white;border-radius:15px;background:#6d55bd;display:grid;place-items:center;font-size:48px;font-weight:900;box-shadow:0 8px 20px #0005}#log{font-size:13px;color:#aeb9ce;max-height:130px;overflow:auto}#grave button{margin:3px;padding:8px}h2{margin-top:0}#status{margin:12px 0;font-weight:bold}small{color:#b8c2d5}@media(max-width:700px){main{grid-template-columns:1fr}.panel{padding:14px}}#overlay{position:fixed;inset:0;background:#080c17d9;z-index:20;display:grid;place-items:center;text-align:center}#overlay[hidden]{display:none}#overlay .panel{min-width:260px}#bigcard{font-size:76px;font-weight:900;padding:24px;color:#c4b5fd}#drawbtn{width:100%;background:#7055bf}#status{font-size:24px;padding:12px;background:#202633;border-radius:10px}#board{border-radius:2px}.sq img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.sq{border-radius:0}.home{max-width:760px;margin:60px auto;padding:24px;text-align:center}.home h1{font-size:clamp(36px,8vw,70px);margin:10px}.menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:35px 0}.menu button{padding:30px 12px;font-size:22px;background:#354b32;border:1px solid #769656}.menu button:hover{background:#4d683f}.menu small{display:block;margin-top:8px;font-size:14px}main[hidden],.home[hidden]{display:none}#backHome{float:right;font-size:14px}#mode{display:none}@media(max-width:480px){.menu{grid-template-columns:1fr}}.playerStats{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;background:#202633;border:1px solid #343b49;border-radius:8px;padding:9px 12px;margin:8px 0}
 .playerStats strong{font-size:1rem}
 .playerStats span{color:#e2e8f0;font-size:.875rem}
-.capturedPieces{flex-basis:100%;overflow-wrap:anywhere}
+.capturedPieces{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.capturedPieces[hidden]{display:none}
+.capturedPieces img{width:24px;height:24px;object-fit:contain;background:#eeeed2;border-radius:4px}
 #materialDiff{margin:8px 0;color:#e2e8f0;font-size:1rem;font-weight:700}
 #rules,#moveWarning{background:#202633;color:#eee;border:1px solid #67728a;border-radius:16px;padding:24px;width:min(560px,calc(100% - 32px));max-height:85vh}
 #rules::backdrop,#moveWarning::backdrop{background:#080c17d9}
@@ -22,7 +24,7 @@
 <li><b>특수 이동</b> · 킹의 일반 이동은 턴당 한 번이에요. 캐슬링과 상대 턴 첫 이동에서의 앙파상을 지원해요. 폰 승격 때 퀸, 룩, 비숍, 나이트 중 하나를 골라요.</li>
 <li><b>스테일메이트</b> · 숫자 카드의 남은 이동을 할 수 없으면 무승부예요.</li>
 </ul>
-<p>기물 점수는 판 위의 폰 1점, 나이트·비숍 3점, 룩 5점, 퀸 9점으로 계산해요. 킹은 점수에서 빼고, 부활한 기물은 잡힌 수에서 빠져요.</p><form method="dialog"><button autofocus>닫기</button></form>
+<p>기물 점수는 판 위의 폰 1점, 나이트·비숍 3점, 룩 5점, 퀸 9점으로 계산해요. 킹은 점수에서 빼고, 각 선수 옆에는 그 선수가 잡은 상대 기물이 보여요. 상대 기물이 부활하면 그림이 빠져요.</p><form method="dialog"><button autofocus>닫기</button></form>
 </dialog><main id="game" hidden><section id="playingBoard"><div id="status"></div><div class="playerStats"><strong id="topPlayer"></strong><span id="topStats"></span><span id="topCaptured" class="capturedPieces" hidden></span></div><div id="board"></div><div class="playerStats"><strong id="bottomPlayer"></strong><span id="bottomStats"></span><span id="bottomCaptured" class="capturedPieces" hidden></span></div><p id="materialDiff"></p><p id="owners"></p></section><aside class="panel"><h2>대전 설정</h2><select id="mode"><option value="local">오프라인 2인</option><option value="ai">AI 대전</option><option value="online">온라인 대전</option></select> <button id="newGame" onclick="reset()">새 게임</button><p id="difficultyRow" hidden>AI 난이도 <select id="difficulty"><option value="easy">쉬움</option><option value="normal" selected>보통</option><option value="hard">어려움</option></select></p><div id="online" hidden><p>친구와 방 코드로 연결</p><button onclick="matchRandom()">랜덤 매칭</button> <button onclick="cancelMatch()">매칭 취소</button><button onclick="createRoom()">방 만들기</button> <input id="room" aria-label="방 코드" placeholder="숫자 6자리" maxlength="256" inputmode="numeric" autocomplete="off" style="width:130px;padding:10px"><button onclick="joinRoom()">참가</button><p id="netstatus" role="status"></p><button id="invite" onclick="copyInvite()" disabled>초대 링크 복사</button></div><div id="playingControls"><button id="drawbtn" onclick="action({kind:'draw'})">카드 뽑기</button><div id="card">?</div><h2 id="remaining"></h2><p id="message"></p><div id="grave"></div><button id="pass" onclick="pass()">턴 넘기기</button><hr><div id="log"></div></div></aside></main><div id="overlay" hidden><div class="panel"><h2 id="overlaytitle"></h2><div id="bigcard"></div><p id="overlaymsg"></p><button id="closeResult" onclick="resultClosed=true;$('overlay').hidden=true">닫기</button></div></div><script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script><dialog id="promotion" style="background:#202820;color:white;border:1px solid #769656;border-radius:14px;padding:24px"><h3>폰 승격</h3></dialog><script>
 
 let audioCtx=null,soundSeq=0,soundEvent='',heardSeq=null;
@@ -85,18 +87,17 @@ function renderPlayerStats(top,bottom){
   }
   for(const [position,side] of [['top',top],['bottom',bottom]]){
     $(position+'Player').textContent = playerLabel(side);
-    $(position+'Stats').textContent = '잡힌 기물 '+dead[side].length+'개 · 기물 점수 '+points[side]+'점';
-    const counts = {};
-    for(const piece of dead[side]){
-      const type = piece.toLowerCase();
-      counts[type] = (counts[type] ?? 0)+1;
-    }
+    $(position+'Stats').textContent = '기물 점수 '+points[side]+'점';
     const captured = $(position+'Captured');
-    captured.textContent = Object.entries(pieceNames)
-      .filter(([type])=>counts[type])
-      .map(([type,name])=>name+' '+counts[type]+'개')
-      .join(' · ');
-    captured.hidden = dead[side].length===0;
+    const pieces = dead[other(side)];
+    captured.hidden = pieces.length===0;
+    captured.replaceChildren('잡은 기물', ...pieces.map(piece=>{
+      const image = document.createElement('img');
+      image.src = sprites[piece];
+      image.alt = pieceNames[piece.toLowerCase()];
+      image.title = image.alt;
+      return image;
+    }));
   }
   const diff = points[bottom]-points[top];
   $('materialDiff').textContent = diff===0 ? '기물 점수 차이 · 0점' :
